@@ -338,10 +338,7 @@ class AppModel(application: Application): AndroidViewModel(application) {
             try {
                 val book=books.find { it.id==item.bookId }
                 val input=TranslationInput(item.text,item.context,item.language,book?.title.orEmpty(),TranslationRules.wordCount(item.text)<=4)
-                // Store users receive a per-installation credential automatically. The provider key never reaches Android.
-                val credential=secrets.read().ifBlank {
-                    if(BuildConfig.PERSONAL_KEY) "" else translator.register().also { secrets.write(it); hasCredential=true }
-                }
+                val credential=secrets.read()
                 val result=translator.translate(input,credential)
                 if(generation!=translationGeneration) return@launch
                 popup=TranslationPopup(item,result=result,anchor=anchor)

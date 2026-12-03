@@ -17,7 +17,6 @@ android {
         targetSdk = 35
         versionCode = 10
         versionName = "0.1.9"
-        buildConfigField("String", "SERVICE_URL", "\"https://service.example.invalid/v1/translate\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }
@@ -35,11 +34,7 @@ android {
             buildConfigField("boolean", "PERSONAL_KEY", "true")
             resValue("string", "app_name", "Readamour Personal")
         }
-        create("service") {
-            dimension = "translation"
-            buildConfigField("boolean", "PERSONAL_KEY", "false")
-            resValue("string", "app_name", "Readamour")
-        }
+
     }
     buildTypes {
         debug { if (signingFile.exists()) signingConfig = signingConfigs.getByName("localRelease") }

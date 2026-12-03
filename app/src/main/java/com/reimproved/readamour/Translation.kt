@@ -113,35 +113,21 @@ class Translator(private val client: OkHttpClient = OkHttpClient.Builder()
             }
         })
     }
-    suspend fun register(): String = withContext(Dispatchers.IO) {
-        val url=BuildConfig.SERVICE_URL.removeSuffix("translate")+"register"
-        val body=JSONObject().put("contract_version",TranslationRules.CONTRACT_VERSION).toString()
-            .toRequestBody("application/json; charset=utf-8".toMediaType())
-        JSONObject(execute(Request.Builder().url(url).post(body).build())).getString("token")
-    }
     suspend fun translate(input: TranslationInput, credential: String): String = withContext(Dispatchers.IO) {
-        require(credential.isNotBlank()) { if(BuildConfig.PERSONAL_KEY) "KEY_REQUIRED" else "SERVICE_ERROR" }
+        require(credential.isNotBlank()) { "KEY_REQUIRED" }
         val data=JSONObject().put("selected",input.text).put("target_language",input.language)
         if(input.short) data.put("context",input.context)
-        val url: String; val body: JSONObject
-        if(BuildConfig.PERSONAL_KEY) {
-            url="https://api.openai.com/v1/chat/completions"
-            body=JSONObject().put("model",TranslationRules.MODEL).put("max_completion_tokens",TranslationRules.MAX_OUTPUT_TOKENS).put("messages",JSONArray()
-                .put(JSONObject().put("role","system").put("content",TranslationRules.instructions(input.short,input.language)))
-                .put(JSONObject().put("role","user").put("content",data.toString())))
-            body.put("reasoning_effort","none")
-        } else {
-            url=BuildConfig.SERVICE_URL
-            body=data.put("short_selection",input.short).put("book",input.title).put("contract_version",TranslationRules.CONTRACT_VERSION)
-        }
+        val url="https://api.openai.com/v1/chat/completions"
+        val body=JSONObject().put("model",TranslationRules.MODEL).put("max_completion_tokens",TranslationRules.MAX_OUTPUT_TOKENS).put("messages",JSONArray()
+            .put(JSONObject().put("role","system").put("content",TranslationRules.instructions(input.short,input.language)))
+            .put(JSONObject().put("role","user").put("content",data.toString())))
+        body.put("reasoning_effort","none")
         val request=Request.Builder().url(url).header("Authorization","Bearer $credential")
             .post(body.toString().toRequestBody("application/json; charset=utf-8".toMediaType())).build()
         val json=JSONObject(execute(request))
-        val output=if(BuildConfig.PERSONAL_KEY) {
-            val choice=json.getJSONArray("choices").getJSONObject(0)
-            require(choice.optString("finish_reason")!="length") { "TRUNCATED_RESPONSE" }
-            choice.getJSONObject("message").optString("content")
-        } else json.optString("translation")
+        val choice=json.getJSONArray("choices").getJSONObject(0)
+        require(choice.optString("finish_reason")!="length") { "TRUNCATED_RESPONSE" }
+        val output=choice.getJSONObject("message").optString("content")
         require(output.isNotBlank()) { "SERVICE_ERROR" }
         output.trim()
     }
