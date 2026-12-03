@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="136" viewBox="0 0 760 136" role="img" aria-labelledby="title desc">
+<title id="title">Readamour</title><desc id="desc">An open book beside the Readamour name on a lavender background.</desc>
+<rect width="760" height="136" rx="18" fill="#eeebf6"/>
+<g fill="none" stroke="#6c5099" stroke-width="3" stroke-linejoin="round">
+<path d="M42 36h32c13 0 21 5 24 10 3-5 11-10 24-10h32v62h-32c-13 0-21 5-24 10-3-5-11-10-24-10H42z"/>
+<path d="M98 46v62M55 52h23M55 65h23M118 52h23M118 65h23"/>
+</g>
+<text x="184" y="68" font-family="system-ui,sans-serif" font-size="38" font-weight="600" fill="#322c48">Readamour</text>
+<text x="185" y="97" font-family="system-ui,sans-serif" font-size="17" fill="#736884">Read EPUBs. Understand the words in context.</text>
+</svg>
